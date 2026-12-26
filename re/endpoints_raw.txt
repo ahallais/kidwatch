@@ -1,0 +1,507 @@
+appstore/app/applist             GET
+    params: device_id=str, last_time=null
+    resp:   WatchAppStoreData   @ com/qihoo/kids/watch/im/watchappmanager/WatchAppStoreActivity.java:246
+appstore/app/banner              GET
+    params: 
+    resp:   WatchBannerData   @ com/qihoo/kids/watch/im/watchappmanager/WatchAppStoreActivity.java:272
+appstore/app/control             POST(default)
+    params: device_id=str, package=packageName, operation=str3
+    resp:   WatchAppStoreDetailData   @ com/qihoo/kids/watch/im/watchappmanager/WatchAppStoreBaseActivity.java:49
+appstore/app/detail              GET
+    params: device_id=str, package=packageName
+    resp:   WatchAppStoreDetailData   @ com/qihoo/kids/watch/im/watchappmanager/WatchAppStoreDetailActivity.java:303
+appstore/app/orders              POST(default)
+    params: device_id=str2, start=str, limit=strValueOf
+    resp:   WatchAppPayRecordBean   @ com/qihoo/kids/watch/im/watchappmanager/WatchAppPayRecordActivity.java:112
+appstore/app/settings            POST(default)
+    params: device_id=str2, name=str, value=Integer.valueOf(i10)
+    resp:   WatchAppStoreSettingData   @ com/qihoo/kids/watch/im/watchappmanager/WatchAppStoreSettingActivity.java:109
+appstore/app/state               POST(default)
+    params: device_id=str
+    resp:   WatchAppStoreSettingData   @ bf/d.java:114
+babylove/updatedeviceconfig      POST(default)
+    params: device_id=str3, push_switch=Integer.valueOf(z11 ? 1 : 0)
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/more/WatchSettingActivity.java:519
+bind/activate                    GET
+    params: DeviceBean.KEY_QR_CODE=str, MtcConfConstants.MtcConfRecordStatusCodeKey=str2, SmsItemBean.KEY_FROM=s5.a.y()
+    resp:   ActivateDeviceBean   @ bf/b.java:554
+bind/confirm                     POST(default)
+    params: device_id=str, follower_qid=qid
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/contact/WatchContactListActivity.java:92
+bind/delrequest                  POST(default)
+    params: device_id=str2, id=Integer.valueOf(id2)
+    resp:   ContactListBean   @ ac/f.java:137
+bind/devicestate                 GET
+    params: d_t=str5, DeviceBean.KEY_QR_CODE=str4
+    resp:   DeviceStateBean   @ com/qihoo/kids/watch/im/qr/CaptureActivity.java:135
+bind/follow                      GET
+    params: cor_name=str4, icon=str3, DeviceBean.KEY_QR_CODE=str, MtcConfConstants.MtcConfRecordStatusCodeKey=str2, SmsItemBean.KEY_FROM=s5.a.y()
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/bind/SelectRelationShipActivity.java:244
+bind/unbind                      POST(default)
+    params: device_id=deviceId
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/lib/core/login/f.java:131
+bind/unfollow                    POST(default)
+    params: device_id=deviceId2
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/lib/core/login/f.java:174
+cloudalbum/del                   POST(default)
+    params: device_id=str, photos=jSONArray.toString()
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/photo/PhotoActivity.java:235
+customGroup/addMembers           POST(default)
+    params: qihoo_id=strR, group_id=str, members=string
+    resp:   Group   @ com/qihoo/kids/watch/im/group/AddGroupMemberActivity.java:183
+customGroup/contactList          POST(default)
+    params: qihoo_id=strR
+    resp:   UserListBeanV2   @ td/j.java:58
+customGroup/expelMembers         POST(default)
+    params: qihoo_id=strR, group_id=str, members=string
+    resp:   Group   @ com/qihoo/kids/watch/im/group/RemoveGroupMemActivity.java:116
+customGroup/groupCreate          POST(default)
+    params: qihoo_id=strR, members=string
+    resp:   Group   @ com/qihoo/kids/watch/im/group/CreateGroupActivity.java:215
+customGroup/groupDetail          POST(default)
+    params: qihoo_id=str, group_id=str2
+    resp:   Group   @ com/bumptech/glide/e.java:388
+customGroup/groupList            POST(default)
+    params: 
+    resp:   GroupListBean   @ g3/g.java:385
+customGroup/quit                 POST(default)
+    params: qihoo_id=strR, group_id=str
+    resp:   RetBaseBean   @ be/c.java:93
+customGroup/setIcon              POST
+    params: qihoo_id=strR, group_id=str
+    resp:   Group   @ be/c.java:116
+customGroup/setManager           POST(default)
+    params: qihoo_id=strR, group_id=str, new_qihoo_id=strValueOf
+    resp:   Group   @ com/qihoo/kids/watch/im/group/ChangeGroupAdminActivity.java:91
+customGroup/setName              POST(default)
+    params: qihoo_id=strR, group_id=str, ContactGroupBean.KEY_GROUP_NAME=string2
+    resp:   Group   @ com/qihoo/kids/watch/im/group/ChangeGroupNameActivity.java:94
+customGroup/setNickname          POST(default)
+    params: qihoo_id=strR, group_id=str, nickname=string2
+    resp:   Group   @ com/qihoo/kids/watch/im/group/ChangeNameInGroupActivity.java:91
+devicehabit/add                  POST(default)
+    params: device_id=str, habit_name=watchHabbitDetailBean.getHabbitName(), remind_time="", week=watchHabbitDetailBean.getHabbitWeekday()
+    resp:   WatchHabbitDataBean   @ bf/d.java:41
+devicehabit/del                  POST(default)
+    params: device_id=str, habit_id=str2
+    resp:   WatchHabbitDataBean   @ bf/d.java:92
+devicehabit/praise               POST(default)
+    params: device_id=str, habit_name=str2, ContactUserBean.KEY_TYPE=str3
+    resp:   WatchHabbitDataBean   @ bf/d.java:156
+devicehabit/query                POST(default)
+    params: device_id=str
+    resp:   WatchHabbitDataBean   @ com/qihoo/kids/watch/im/watchsetting/habbit/WatchHabbitActivity.java:257
+devicehabit/setgoal              POST(default)
+    params: device_id=str, goal=Integer.valueOf(i10), prize=""
+    resp:   WatchHabbitDataBean   @ bf/d.java:69
+devicehabit/update               POST(default)
+    params: device_id=str8, habit_id=watchHabbitDetailBean2.getHabbitId(), habit_name=watchHabbitDetailBean2.getHabbitName(), remind_time="", week=watchHabbitDetailBean2.getHabbitWeekday()
+    resp:   WatchHabbitDataBean   @ ac/d.java:280
+family/add                       POST(default)
+    params: device_id=str2, icon=str3, cor_name=strReplaceAll, country_code=str5, phone_number=str6, group=Integer.valueOf(i13)
+    resp:   ContactListBean   @ ac/d.java:136
+family/changegroup               POST(default)
+    params: device_id=str, group=Integer.valueOf(i10), ContactListBean.KEY_MEMBER_ID=memberId
+    resp:   ContactListBean   @ rg/c.java:56
+family/confirmfriend             POST(default)
+    params: device_id=str2, ContactBean.KEY_REQUEST_ID=str3
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/contact/WatchContactListActivity.java:119
+family/del                       POST(default)
+    params: device_id=str, member_group=Integer.valueOf(i11), ContactListBean.KEY_MEMBER_ID=Integer.valueOf(i10)
+    resp:   ContactListBean   @ pf/b.java:57
+family/delfriendrequest          POST(default)
+    params: device_id=str, ContactBean.KEY_REQUEST_ID=str2
+    resp:   ContactListBean   @ rg/h.java:30
+family/familymembercount         POST(default)
+    params: device_id=deviceId
+    resp:   DeviceAdminBean   @ ac/h.java:197
+family/query                     POST(default)
+    params: device_id=str
+    resp:   ContactListBean   @ pf/b.java:77
+family/top                       POST(default)
+    params: device_id=str, ContactListBean.KEY_MEMBER_ID=Integer.valueOf(id2)
+    resp:   ContactListBean   @ ac/h.java:277
+family/update                    POST(default)
+    params: device_id=str, cor_name=strReplaceAll, country_code=str5, phone_number=str6, icon=str3, ContactListBean.KEY_MEMBER_ID=str2
+    resp:   ContactListBean   @ kc/a.java:898
+family/uploadicon                POST(default)
+    params: image_format="png"
+    resp:   UploadIconBean   @ kc/a.java:558
+family/userinfo                  POST(default)
+    params: country_code=str, phone_number=str2
+    resp:   ContactUserSearchBean   @ com/qihoo/kids/watch/im/watchsetting/contact/WatchContactSearchUserActivity.java:160
+group/info                       POST(default)
+    params: group_id=strB2
+    resp:   GroupBean   @ com/qihoo/kids/watch/im/msg/MsgListActivity.java:349
+group/query                      POST(default)
+    params: 
+    resp:   GroupListBean   @ g3/e.java:259
+groupmember/memberinfo           POST(default)
+    params: group_id=str, ContactListBean.KEY_MEMBER_ID=str2
+    resp:   UserBean   @ qd/g.java:100
+groupmember/query                POST(default)
+    params: group_id=str3
+    resp:   MemberListBean   @ com/qihoo/kids/watch/im/msg/MsgListActivity.java:326
+init/custommenu                  POST(default)
+    params: 
+    resp:   ExSettingItemBean   @ kb/b.java:156
+kids/balance                     POST(default)
+    params: device_id=str2
+    resp:   RetBaseBean   @ xb/c.java:68
+kids/continuouspos               GET
+    params: device_id=str, high_freq=Integer.valueOf(this.f10300e)
+    resp:   RetBaseBean   @ og/a.java:44
+kids/correct                     POST(default)
+    params: device_id=str3, locate_time=Long.valueOf(j4), SafeZoneBean.KEY_LAT=Double.valueOf(d2), SafeZoneBean.KEY_LNG=Double.valueOf(d3)
+    resp:   RetBaseBean   @ ac/g.java:220
+kids/currentpos                  GET
+    params: device_id=deviceId
+    resp:   RetBaseBean   @ nb/g.java:535
+kids/geocode                     POST(default)
+    params: rad=0, device_id=str, SafeZoneBean.KEY_LAT=Double.valueOf(this.f10056b), SafeZoneBean.KEY_LNG=Double.valueOf(this.f10057e)
+    resp:   GeoDataBean   @ nb/b.java:50
+kids/getSport                    POST(default)
+    params: device_id=str
+    resp:   SportRecordListBean   @ com/qihoo/kids/watch/im/watchsetting/sport/SportRecordActivity.java:76
+kids/getinfo                     POST(default)
+    params: device_id=str
+    resp:   DeviceBean   @ bf/d.java:135
+kids/historypos                  POST(default)
+    params: device_id=str2, info_date=str
+    resp:   TrackHistoryPositionBean   @ com/qihoo/kids/watch/im/track/TrackHistoryActivity.java:240
+kids/lastpos                     GET
+    params: device_id=str
+    resp:   TrackLastPositionBean   @ mg/e.java:102
+kids/log                         MULTIPART
+    params: 
+    resp:   RetBaseBean   @ rd/l.java:77
+kids/possms                      POST(default)
+    params: device_id=str2
+    resp:   RetBaseBean   @ ac/g.java:191
+kids/seticon                     POST
+    params: image_format="png", device_id=str
+    resp:   BabyHeadBean   @ be/c.java:145
+kids/setinfo                     POST(default)
+    params: device_id=aVar.f7255a, stage=Integer.valueOf(i10), nickname=aVar.f7256b, country_code=str, phone_number=str2 != null ? str2 : ""
+    resp:   RetBaseBean   @ ae/e.java:107
+kids/setphone                    POST(default)
+    params: device_id=str2, country_code=str, phone_number=phone
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/WatchInfoSettingActivity.java:374
+kids/sportinfo                   POST(default)
+    params: device_id=str
+    resp:   WatchStepData   @ com/qihoo/kids/watch/im/watchsetting/watchstep/WatchStepsActivity.java:171
+kids/targetstep                  POST(default)
+    params: device_id=str, target_step=str2
+    resp:   RetBaseBean   @ bf/d.java:180
+kids/version                     POST(default)
+    params: device_id=str
+    resp:   RomInfoBean   @ kc/a.java:987
+kids/weekstep                    POST(default)
+    params: device_id=str
+    resp:   TrackStepInfoBean   @ mg/b.java:55
+lockwatch/lockinfo               GET
+    params: device_id=str
+    resp:   WatchLockStateBean   @ com/qihoo/kids/watch/im/watchsetting/lock/activity/WatchLockActivity.java:128
+lockwatch/message                GET
+    params: device_id=str, content=str2
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/lock/activity/WatchLockMessageActivity.java:101
+lockwatch/operate                GET
+    params: device_id=str, lock_state=str2
+    resp:   RetBaseBean   @ cd/a.java:129
+login/postIndex                  GET
+    params: country_code=str, phone_number=str2, time_zone=str5, user_lang=str4, MtcConf2Constants.MtcConfPwdKey=com.bumptech.glide.d.t(str3)
+    resp:   LoginUserInfo   @ ph/u.java:642
+login/postRegister               GET
+    params: country_code=str, phone_number=str2, password_confirm=com.bumptech.glide.d.t(str4), verify_code=str3, time_zone=str6, user_lang=str5, MtcConf2Constants.MtcConfPwdKey=com.bumptech.glide.d.t(str4)
+    resp:   RegisterInfo   @ ph/u.java:183
+login/postReset                  GET/POST(default)
+    params: reset_type=MtcUserConstants.MTC_USER_ID_EMAIL, password_confirm=d.t(str3), verify_code=str4, MtcUserConstants.MTC_USER_ID_EMAIL=str2, MtcConf2Constants.MtcConfPwdKey=d.t(str3), country_code=str5, phone_number=str6
+    resp:   RegisterInfo   @ com/qihoo/kids/watch/im/login/ResetPwdActivity.java:359
+loginV2/captcha                  POST(default)
+    params: country_code=resetPwdActivity.f4887x0, phone_number=resetPwdActivity.f4888y0
+    resp:      @ q6/a.java:78
+loginV2/emailCaptcha             POST(default)
+    params: MtcUserConstants.MTC_USER_ID_EMAIL=resetPwdActivity.f4886w0
+    resp:      @ q6/a.java:82
+loginV2/postCode                 GET
+    params: country_code=str, phone_number=str2, purpose=str3, captcha=str4
+    resp:   PostCodeInfo   @ ph/u.java:688
+loginV2/postEmailCode            POST(default)
+    params: captcha=string3, need_captcha=1, purpose="reset", MtcUserConstants.MTC_USER_ID_EMAIL=str8
+    resp:   PostCodeInfo   @ ac/f.java:234
+parents/bindEmail                POST(default)
+    params: email_code=string2, ContactBean.KEY_QID=strR, MtcUserConstants.MTC_USER_ID_EMAIL=str2
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/usersetting/BindEmailActivity.java:177
+parents/format                   GET
+    params: 
+    resp:   RetBaseBean   @ ac/g.java:269
+parents/getmsg                   POST(default)
+    params: length=100, msg_type=r5.h.v(), VideoCallMsgBean.KEY_MSG_ID=Long.valueOf(j4)
+    resp:   PullMsgBean   @ com/qihoo/kids/watch/im/home/HomeActivity.java:189
+parents/kids                     POST(default)
+    params: 
+    resp:   DeviceListBean   @ vi/i.java:473
+parents/logout                   GET
+    params: ContactBean.KEY_QID=str
+    resp:   RetBaseBean   @ ae/e.java:39
+parents/resetPassword            GET
+    params: old_password=com.bumptech.glide.d.t(str), new_password=com.bumptech.glide.d.t(str2)
+    resp:   AccountRetBean   @ com/qihoo/kids/watch/lib/core/login/j.java:30
+parents/runlog                   POST(default)
+    params: event_id=str, data=str2
+    resp:   RetBaseBean   @ ph/u.java:209
+parents/sendMessage              POST(default)
+    params: 
+    resp:   SendMsgResultBean   @ qg/a.java:81
+parents/setIcon                  POST
+    params: image_format="png"
+    resp:   LoginUserInfo   @ com/qihoo/kids/watch/lib/core/login/j.java:57
+parents/setNickname              GET
+    params: nickname=str2
+    resp:   RetBaseBean   @ rf/a.java:693
+parents/setPushId                POST
+    params: fcm_token=str, miop_id=null, manufacturer=Build.MANUFACTURER, brand=Build.BRAND, os_ver=Build.VERSION.SDK, QHVCInteractiveAutomationManager.LLConstant.K_MODEL=Build.MODEL
+    resp:   RetBaseBean   @ cg/b.java:582
+parents/setlanguage              GET
+    params: lang=str, time_zone=str2
+    resp:   RetBaseBean   @ ae/e.java:61
+remotecontrol/buzzing            POST(default)
+    params: device_id=str, is_on=1, RetBaseBean.KEY_ERROR_TIME=30
+    resp:   RetBaseBean   @ w5/b0.java:42
+remotecontrol/monitor            POST(default)
+    params: device_id=deviceId, phone_number=str
+    resp:   RemoteMonitorDetailBean   @ ag/a.java:67
+remotecontrol/record             POST(default)
+    params: device_id=str, group=1
+    resp:   RetBaseBean   @ rd/c0.java:64
+remotecontrol/restart            POST(default)
+    params: device_id=str2
+    resp:   RetBaseBean   @ kc/a.java:784
+remotecontrol/shutdown           POST(default)
+    params: device_id=str
+    resp:   RetBaseBean   @ kc/a.java:760
+remotecontrol/videonotice        POST(default)
+    params: user=to, message=strEncodeToString
+    resp:   SendMsgResultBean   @ qg/a.java:131
+remotecontrol/watchappstate      POST(default)
+    params: device_id=str, state=strValueOf, group_id=str, WatchBannerDetailBean.KEY_PARAMS_APP_DETAIL_PACKAGE_NAME=str2
+    resp:   WatchAppStoreDetailData   @ be/c.java:41
+remotecontrol/wifilist           POST(default)
+    params: device_id=str
+    resp:   SafeWifiListBean   @ com/qihoo/kids/watch/im/watchsetting/safezone/activity/SafeWifiActivity.java:109
+settings/alarm/add               POST(default)
+    params: device_id=alarmDetailBean2.getDeviceId(), id=alarmDetailBean2.getAlarmId(), alarm_name=alarmDetailBean2.getAlarmName(), alarm_time=alarmDetailBean2.getAlarmTime(), alarm_type=alarmDetailBean2.getAlarmType(), weekday=alarmDetailBean2.getAlarmWeekday(), ring_id=alarmDetailBean2.getRingId()
+    resp:   AlarmCollectBean   @ xc/a.java:86
+settings/alarm/delete            POST(default)
+    params: device_id=deviceId, id=alarmId
+    resp:   AlarmCollectBean   @ r5/a.java:180
+settings/alarm/query             POST(default)
+    params: device_id=str
+    resp:   AlarmCollectBean   @ com/qihoo/kids/watch/im/watchsetting/alarm/WatchAlarmCollectActivity.java:163
+settings/alarm/update            POST(default)
+    params: device_id=alarmDetailBean2.getDeviceId(), id=alarmDetailBean2.getAlarmId(), alarm_name=alarmDetailBean2.getAlarmName(), alarm_time=alarmDetailBean2.getAlarmTime(), alarm_type=alarmDetailBean2.getAlarmType(), weekday=alarmDetailBean2.getAlarmWeekday(), ring_id=alarmDetailBean2.getRingId()
+    resp:   AlarmCollectBean   @ xc/a.java:115
+settings/alarm/updatestate       POST(default)
+    params: device_id=deviceId, id=alarmId, alarm_status=Integer.valueOf(iIntValue)
+    resp:   AlarmCollectBean   @ va/a.java:75
+settings/autoanswer/add          POST(default)
+    params: device_id=str2, id=str
+    resp:   AutoAnswerDataBean   @ rb/a.java:95
+settings/autoanswer/delete       POST(default)
+    params: device_id=str3, id=str
+    resp:   AutoAnswerDataBean   @ rb/a.java:119
+settings/autoanswer/query        POST(default)
+    params: device_id=str
+    resp:   AutoAnswerDataBean   @ com/qihoo/kids/watch/im/watchsetting/answerauto/WatchAutoAnswerActivity.java:69
+settings/autoanswer/updatestate  POST(default)
+    params: device_id=str, state=Integer.valueOf(i10)
+    resp:   AutoAnswerDataBean   @ ae/e.java:85
+settings/batterylow/update       POST(default)
+    params: device_id=str, WifiOtaBean.KEY_SWITCH=Integer.valueOf(z6 ? 1 : 0)
+    resp:   WatchPowerDetailBean   @ com/qihoo/kids/watch/im/watchsetting/savepower/WatchSavePowerTimeActivity.java:350
+settings/cloudphoto/updatestate  POST(default)
+    params: device_id=str2, mode=Integer.valueOf(i11)
+    resp:   RetBaseBean   @ ac/h.java:336
+settings/dial/update             POST(default)
+    params: device_id=str, dial_type=Integer.valueOf(i10)
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/dial/WatchDialSettingActivity.java:115
+settings/flowlimit/query         POST(default)
+    params: device_id=str
+    resp:   WatchFlowDetailBean   @ com/qihoo/kids/watch/im/watchsetting/flow/WatchFlowSettingActivity.java:72
+settings/flowlimit/update        POST(default)
+    params: device_id=str2, limit_value=Long.valueOf(jLongValue)
+    resp:   WatchFlowDetailBean   @ h9/c.java:165
+settings/flowlimit/updatestate   POST(default)
+    params: device_id=str, flow_limit=Integer.valueOf(i10)
+    resp:   WatchFlowDetailBean   @ com/qihoo/kids/watch/im/watchsetting/flow/WatchFlowSettingActivity.java:111
+settings/makefriend/updatestate  POST(default)
+    params: device_id=str, WifiOtaBean.KEY_SWITCH=Integer.valueOf(z6 ? 1 : 0)
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/more/WatchSettingActivity.java:461
+settings/mute/updatestate        POST(default)
+    params: device_id=str4, WifiOtaBean.KEY_SWITCH=Integer.valueOf(z12 ? 1 : 0)
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/more/WatchSettingActivity.java:548
+settings/ota/update              POST(default)
+    params: device_id=str2, WifiOtaBean.KEY_SWITCH=Integer.valueOf(z10 ? 1 : 0)
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/watchrom/WatchRomActivity.java:263
+settings/ota/updatestate         POST(default)
+    params: device_id=str, state=Integer.valueOf(z6 ? 1 : 0)
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/watchrom/WatchRomActivity.java:231
+settings/pet/updatestate         POST(default)
+    params: device_id=str2, WifiOtaBean.KEY_SWITCH=Integer.valueOf(z10 ? 1 : 0)
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/more/WatchSettingActivity.java:490
+settings/power/custom            POST(default)
+    params: device_id=str, WifiOtaBean.KEY_SWITCH=Integer.valueOf(i10)
+    resp:   WatchPowerDetailBean   @ com/qihoo/kids/watch/im/watchsetting/savepower/WatchSavePowerTimeActivity.java:79
+settings/power/query             POST(default)
+    params: device_id=str
+    resp:   WatchPowerDetailBean   @ com/qihoo/kids/watch/im/watchsetting/savepower/WatchSavePowerTimeActivity.java:135
+settings/power/update            POST(default)
+    params: device_id=str, poweroff_time=Integer.valueOf(timeByMinute2), poweron_time=Integer.valueOf(timeByMinute)
+    resp:   WatchPowerDetailBean   @ qc/a.java:79
+settings/power/updatestate       POST(default)
+    params: device_id=str, WifiOtaBean.KEY_SWITCH=Integer.valueOf(i10)
+    resp:   WatchPowerDetailBean   @ com/qihoo/kids/watch/im/watchsetting/savepower/WatchSavePowerTimeActivity.java:206
+settings/replyphrase/add         POST(default)
+    params: device_id=str3, PhraseItemBean.KEY_CONTENT=str
+    resp:   PhraseListBean   @ kc/a.java:698
+settings/replyphrase/custom      POST(default)
+    params: device_id=str, order=jSONArray.toString()
+    resp:   PhraseListBean   @ y1/s.java:460
+settings/replyphrase/delete      POST(default)
+    params: device_id=str, PhraseItemBean.KEY_ID=Integer.valueOf(i10)
+    resp:   PhraseListBean   @ com/qihoo/kids/watch/im/watchsetting/phrase/PhraseListActivity.java:70
+settings/replyphrase/query       POST(default)
+    params: device_id=str
+    resp:   PhraseListBean   @ com/qihoo/kids/watch/im/watchsetting/phrase/PhraseListActivity.java:127
+settings/replyphrase/update      POST(default)
+    params: device_id=str2, PhraseItemBean.KEY_CONTENT=str, PhraseItemBean.KEY_ID=Integer.valueOf(id2)
+    resp:   PhraseListBean   @ kc/a.java:675
+settings/ring/update             POST(default)
+    params: device_id=str, ring_volume=Integer.valueOf(i10), ring_type=Integer.valueOf(i10)
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/volume/WatchCallVolumeActivity.java:119
+settings/safezone/add            POST(default)
+    params: device_id=str, SafeZoneBean.KEY_LAT=Double.valueOf(safeZoneBean.getLat()), SafeZoneBean.KEY_LNG=Double.valueOf(safeZoneBean.getLng()), SafeZoneBean.KEY_NAME=safeZoneBean.getName(), SafeZoneBean.KEY_RADIX=Integer.valueOf(safeZoneBean.getRadix()), SafeZoneBean.KEY_ADDRESS=safeZoneBean.getAddress()
+    resp:   SafeZoneListBean   @ com/google/android/material/datepicker/l.java:105
+settings/safezone/delete         POST(default)
+    params: device_id=str, id=Integer.valueOf(safeZoneBean.getId())
+    resp:   SafeZoneListBean   @ nc/f.java:71
+settings/safezone/query          POST(default)
+    params: device_id=str
+    resp:   SafeZoneListBean   @ com/qihoo/kids/watch/im/watchsetting/safezone/activity/SafeZoneListActivity.java:111
+settings/safezone/update         POST(default)
+    params: device_id=str2, id=Integer.valueOf(safeZoneBean2.getId()), SafeZoneBean.KEY_LAT=Double.valueOf(safeZoneBean2.getLat()), SafeZoneBean.KEY_LNG=Double.valueOf(safeZoneBean2.getLng()), SafeZoneBean.KEY_NAME=safeZoneBean2.getName(), SafeZoneBean.KEY_RADIX=Integer.valueOf(safeZoneBean2.getRadix()), SafeZoneBean.KEY_ADDRESS=safeZoneBean2.getAddress()
+    resp:   SafeZoneListBean   @ com/google/android/material/datepicker/l.java:147
+settings/safezone/updatestate    POST(default)
+    params: device_id=str, safezone_id=Integer.valueOf(i10), SafeZoneBean.KEY_WIFI=safeWifiBean == null ? "{}" : new k().f(safeWifiBean)
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/safezone/activity/SafeWifiActivity.java:218
+settings/schoolmode/add          POST(default)
+    params: device_id=classSilenceDetailBean2.getDeviceId(), weekday=classSilenceDetailBean2.getWeekday(), silence_type=Integer.valueOf(classSilenceDetailBean2.getSilenceType()), SplashBean.KEY_START_TIME=Integer.valueOf(classSilenceDetailBean2.getStartTime()), SplashBean.KEY_END_TIME=Integer.valueOf(classSilenceDetailBean2.getEndTime())
+    resp:   ClassSilenceCollectBean   @ ac/d.java:467
+settings/schoolmode/delete       POST(default)
+    params: device_id=deviceId, id=classSilenceId
+    resp:   ClassSilenceCollectBean   @ o9/e.java:108
+settings/schoolmode/query        POST(default)
+    params: device_id=str
+    resp:   ClassSilenceCollectBean   @ com/bumptech/glide/f.java:416
+settings/schoolmode/update       POST(default)
+    params: device_id=classSilenceDetailBean.getDeviceId(), id=classSilenceDetailBean.getClassSilenceId(), weekday=classSilenceDetailBean.getWeekday(), silence_type=Integer.valueOf(classSilenceDetailBean.getSilenceType()), SplashBean.KEY_START_TIME=Integer.valueOf(classSilenceDetailBean.getStartTime()), SplashBean.KEY_END_TIME=Integer.valueOf(classSilenceDetailBean.getEndTime())
+    resp:   ClassSilenceCollectBean   @ ac/d.java:438
+settings/schoolmode/updatestate  POST(default)
+    params: device_id=deviceId, id=classSilenceId, WifiOtaBean.KEY_SWITCH=Integer.valueOf(switchStatus)
+    resp:   ClassSilenceCollectBean   @ ac/e.java:114
+settings/schoolmodecall/update   POST(default)
+    params: device_id=str, WifiOtaBean.KEY_SWITCH=Integer.valueOf(z6 ? 1 : 0)
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/silence/WatchClassSilenceSettingActivity.java:90
+settings/schoolmodewatchcall/update POST(default)
+    params: device_id=str2, WifiOtaBean.KEY_SWITCH=Integer.valueOf(z10 ? 1 : 0)
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/silence/WatchClassSilenceSettingActivity.java:111
+settings/shutdown/update         POST(default)
+    params: device_id=str, WifiOtaBean.KEY_SWITCH=Integer.valueOf(z6 ? 1 : 0)
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/power/PowerManagerActivity.java:102
+settings/timezone/query          POST(default)
+    params: device_id=str
+    resp:   WatchTimezoneBean   @ com/qihoo/kids/watch/im/watchsetting/timezone/WatchTimezoneActivity.java:69
+settings/timezone/update         POST(default)
+    params: device_id=str, timezone=stringExtra
+    resp:   WatchTimezoneBean   @ com/qihoo/kids/watch/im/watchsetting/timezone/WatchTimezoneActivity.java:198
+settings/timezone/updatestate    POST(default)
+    params: device_id=str, state=Integer.valueOf(i10)
+    resp:   WatchTimezoneBean   @ mf/b.java:35
+settings/wifi/add                POST(default)
+    params: device_id=watchWifiDetailBean.getDeviceId(), security_type=watchWifiDetailBean.getWifiSecurityType(), SafeWifiBean.KEY_SSID=watchWifiDetailBean.getWifiSsid(), MtcConf2Constants.MtcConfPwdKey=watchWifiDetailBean.getWifiPwd()
+    resp:   WatchWifiCollectBean   @ com/qihoo/kids/watch/im/watchsetting/wifi/WatchWifiSettingActivity.java:310
+settings/wifi/delete             POST(default)
+    params: device_id=str, id=wifiId
+    resp:   WatchWifiCollectBean   @ ia/k.java:127
+settings/wifi/query              POST(default)
+    params: device_id=str
+    resp:   WatchWifiCollectBean   @ com/qihoo/kids/watch/im/watchsetting/wifi/WatchWifiSettingActivity.java:183
+settings/wifi/update             POST(default)
+    params: device_id=watchWifiDetailBean.getDeviceId(), id=watchWifiDetailBean.getWifiId(), security_type=watchWifiDetailBean.getWifiSecurityType(), SafeWifiBean.KEY_SSID=watchWifiDetailBean.getWifiSsid(), MtcConf2Constants.MtcConfPwdKey=watchWifiDetailBean.getWifiPwd()
+    resp:   WatchWifiCollectBean   @ com/qihoo/kids/watch/im/watchsetting/wifi/WatchWifiSettingActivity.java:277
+sms/del                          POST(default)
+    params: device_id=str, sms_ids=jSONArray.toString()
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/sms/SmsActivity.java:242
+subscribed/allmessage            POST(default)
+    params: length=Integer.valueOf(i10), VideoCallMsgBean.KEY_MSG_ID=Long.valueOf(j8)
+    resp:   PullChannelMsgBean   @ com/qihoo/kids/watch/im/home/HomeActivity.java:225
+subscribed/fetchundisturb        POST(default)
+    params: 
+    resp:   ServiceBlockListBean   @ com/qihoo/kids/watch/im/home/HomeActivity.java:123
+subscribed/query                 POST(default)
+    params: 
+    resp:   ServiceListBean   @ g3/e.java:273
+subscribed/undisturb             POST(default)
+    params: target=str, undisturb=Integer.valueOf(z10 ? 1 : 0)
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/group/ServiceInfoActivity.java:104
+takephoto/add                    POST(default)
+    params: device_id=str
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/remotephoto/RemotePhotoActivity.java:240
+takephoto/del                    POST(default)
+    params: device_id=str2, photo_ids=string
+    resp:   RetBaseBean   @ com/qihoo/kids/watch/im/watchsetting/remotephoto/RemotePhotoActivity.java:289
+userchat/fetchimage              POST(default)
+    params: SendImageMsgBean.KEY_IMAGE_KEY=str
+    resp:      @ com/bumptech/glide/f.java:439
+userchat/fetchvoice              POST(default)
+    params: is_fun_voice=Integer.valueOf(i10), SendVoiceMsgBean.KEY_VOICE_KEY=str
+    resp:      @ kc/a.java:111
+userchat/isr                     POST(default)
+    params: SendVoiceMsgBean.KEY_VOICE_KEY=fVar.A
+    resp:   IsrVoiceBean   @ cb/f.java:195
+userchat/sendemoticon            POST(default)
+    params: target=str, target_type=Integer.valueOf(i10), emoticon_id=Integer.valueOf(i11)
+    resp:   RetBaseBean   @ rd/m.java:65
+userchat/sendimage               POST(default)
+    params: target=str, target_type=Integer.valueOf(i10), image_format="jpg"
+    resp:   SendImageMsgBean   @ rd/m.java:85
+userchat/sendphrase              POST(default)
+    params: target=str, target_type=Integer.valueOf(i10), content=str2
+    resp:   RetBaseBean   @ rd/m.java:116
+userchat/sendvoice               POST(default)
+    params: target=str, target_type=Integer.valueOf(i10), duration=Integer.valueOf(i11)
+    resp:   SendVoiceMsgBean   @ rd/m.java:136
+userchat/undisturb               POST(default)
+    params: target=str, target_type=1, undisturb=Integer.valueOf(z6 ? 1 : 0)
+    resp:   RetBaseBean   @ ab/i.java:56
+userchat/videonotice             POST(default)
+    params: device_id=remoteUserId, notice_message=strF
+    resp:   SendMsgResultBean   @ qg/a.java:160
+usercontact/add                  POST(default)
+    params: f_number=userVerifyBean.getF_phone_number(), note=userVerifyBean.getF_request_note(), UserBean.KEY_COUNTRY_CODE=userVerifyBean.getF_country_code()
+    resp:   UserListBean   @ com/google/android/material/datepicker/l.java:188
+usercontact/delete               POST(default)
+    params: UserBean.KEY_USER_ID=userBeanE.getUserId()
+    resp:   UserListBean   @ com/qihoo/kids/watch/im/friends/UserSetActivity.java:100
+usercontact/finfo                POST(default)
+    params: UserBean.KEY_USER_ID=str, UserBean.KEY_USER_TYPE=str2
+    resp:   UserBean   @ td/j.java:74
+usercontact/query                POST(default)
+    params: 
+    resp:   UserListBean   @ g3/g.java:368
+usercontact/queryrequests        POST(default)
+    params: 
+    resp:   UserVerifyListBean   @ td/j.java:42
+usercontact/setnickname          POST(default)
+    params: UserBean.KEY_USER_ID=userBean.getUserId(), UserBean.KEY_USER_REMARK=userBean.getUserName()
+    resp:   UserBean   @ com/qihoo/kids/watch/im/friends/UserRemarkActivity.java:101

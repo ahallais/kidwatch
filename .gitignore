@@ -1,0 +1,17 @@
+/target
+/kidwatch-portal/node_modules
+/kidwatch-windows/node_modules
+/kidwatch-windows/dist
+*.zip
+# Reverse-engineering inputs/outputs: large and not ours to redistribute
+/re/apk
+/re/xapk
+/re/src
+/re/native
+/re/jadx.log
+# Local session (contains the API token)
+session.json
+/kidwatch-portal/keystore
+*.jks
+*.apk
+keystore.properties

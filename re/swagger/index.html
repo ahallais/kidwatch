@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>360 Kids Watch API (unofficial)</title>
+  <link rel="stylesheet" href="swagger-ui.css" />
+</head>
+<body>
+  <div id="ui"></div>
+  <script src="swagger-ui-bundle.js"></script>
+  <script src="spec.js"></script>
+  <script>
+    // "Try it out" is disabled: requests must be encrypted (see the description), the browser can't do that.
+    SwaggerUIBundle({ spec: window.SPEC, dom_id: "#ui", supportedSubmitMethods: [], docExpansion: "none", deepLinking: true });
+  </script>
+</body>
+</html>

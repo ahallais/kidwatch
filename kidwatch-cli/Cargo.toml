@@ -1,0 +1,23 @@
+[package]
+name = "kidwatch-cli"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Command-line tool for 360 / Botslab kids watches: sign in, keep the session, send messages"
+
+[[bin]]
+name = "kidwatch-cli"
+path = "src/main.rs"
+
+[dependencies]
+kidwatch-api = { path = "../kidwatch-api" }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+rpassword = "7"
+iana-time-zone = "0.1"
+amr-nb = "0.2"
+
+[profile.release]
+opt-level = 2
+lto = true
+strip = true

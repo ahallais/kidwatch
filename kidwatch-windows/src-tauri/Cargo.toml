@@ -1,0 +1,18 @@
+[package]
+name = "kidwatch-windows"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Windows app for 360 / Botslab kids watches"
+
+[[bin]]
+name = "KidWatch"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# The whole app (commands and state) is the Portal one; this project only gives it a Windows shell.
+kidwatch = { path = "../../kidwatch-portal/src-tauri" }
+tauri = { version = "2", features = [] }
