@@ -102,8 +102,8 @@ on Windows only; see its README.
 ```powershell
 cd kidwatch-windows; .\build-windows.ps1 -AgoraSdk <the sdk folder of Agora's Video SDK for Windows>   # -> KidWatch-windows.zip
 ```
-The "Windows build" workflow (`.github/workflows/windows.yml`, started by hand) builds the same zip on GitHub
-(changed on 2026-12-26 and not run since).
+The "Windows build" workflow (`.github/workflows/windows.yml`, started by hand) builds the same zip on GitHub,
+fetching the call library itself.
 
 Dev run of the Portal app on a Linux desktop: `cd kidwatch-portal && npm install && npx tauri dev`.
 
