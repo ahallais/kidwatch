@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use base64::Engine;
-use kidwatch_api::{ChatTarget, Client, Device, Group, Message, Position, Region, State};
+use kidwatch_api::{ChatTarget, Client, Contact, Device, Group, Message, Position, Region, State};
 use serde::Serialize;
 use tauri::{Manager, State as TState};
 use tokio::sync::Mutex;
@@ -10,6 +10,7 @@ use tokio::sync::Mutex;
 mod calls;
 mod chat;
 mod media;
+mod nativecall;
 
 struct AppState {
     client: Mutex<Client>,
@@ -268,6 +269,13 @@ fn target(direct: bool) -> ChatTarget {
     }
 }
 
+/// The people in a watch's contact list, with their phone numbers.
+#[tauri::command]
+async fn contacts(st: TState<'_, AppState>, device_id: String) -> R<Vec<Contact>> {
+    let c = st.client.lock().await;
+    Ok(c.contacts(&device_id).await?)
+}
+
 fn fail(m: impl Into<String>) -> UiError {
     UiError { message: m.into(), auth: false }
 }
@@ -353,8 +361,9 @@ pub fn run_with(context: tauri::Context, calls: bool) {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            status, login, import_session, import_session_text, import_location, logout, devices, last_position, locate, history, steps, ring, groups, messages, send_text, send_sticker, send_image, send_voice, send_voice_pcm, media::media,
-            calls::call_start, calls::call_answer, calls::call_end, calls::call_joined, calls::call_pending, calls::native_port, calls::call_log
+            status, login, import_session, import_session_text, import_location, logout, devices, last_position, locate, history, steps, ring, groups, contacts, messages, send_text, send_sticker, send_image, send_voice, send_voice_pcm, media::media,
+            calls::call_start, calls::call_answer, calls::call_end, calls::call_joined, calls::call_pending, calls::native_port, calls::call_log,
+            nativecall::native_call_join, nativecall::native_call_devices, nativecall::native_call_camera, nativecall::native_call_microphone, nativecall::native_call_views, nativecall::native_call_leave
         ])
         .run(context)
         .expect("error while running KidWatch");

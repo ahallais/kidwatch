@@ -321,6 +321,10 @@ async fn main() {
             die("no answer from the watch within 30 s")
         }
         "groups" => println!("{}", serde_json::to_string_pretty(&c.groups().await.unwrap_or_else(|e| die(e))).unwrap()),
+        "contacts" => {
+            let d = pick_device(&c, args.get(1)).await;
+            println!("{}", serde_json::to_string_pretty(&c.contacts(&d).await.unwrap_or_else(|e| die(e))).unwrap())
+        }
         "messages" => println!("{}", serde_json::to_string_pretty(&c.messages(0).await.unwrap_or_else(|e| die(e))).unwrap()),
         "send" | "say" => {
             let mut rest: Vec<String> = args[1..].to_vec();

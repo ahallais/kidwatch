@@ -18,6 +18,7 @@ kidwatch-cli convert hello.mp3 hello.amr       # only the conversion
 kidwatch-cli fetch-voice <voice_key> in.amr    # download a voice message (voice_key is in `messages`)
 kidwatch-cli fetch-image <image_key> photo.jpg  # download a photo of the chat (image_key or small_image_key)
 kidwatch-cli messages                          # chat history (JSON)
+kidwatch-cli contacts                          # the watch's contact list with phone numbers (JSON)
 kidwatch-cli devices | where | locate | history <device_id> <yyyy-mm-dd> | ring
 kidwatch-cli wifi-scan                         # Wi-Fi networks the watch sees now (watch must be online)
 kidwatch-cli wifi-saved                        # Wi-Fi networks configured on the watch

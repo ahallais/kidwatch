@@ -1,14 +1,14 @@
-// Calls where there is no Android code (the Windows program): the same interface as window.KidNative,
-// done with the Agora web SDK and the camera and microphone of the computer. Loaded before app.js.
+// The Windows program's side of window.KidNative (on the Portal the Android code provides it): calls,
+// the ring, the chime, and the "Camera and sound" box. Loaded before app.js.
+// The media of a call is done by Agora's native library in the Rust side (src-tauri/native/agora_shim.cpp,
+// src-tauri/src/nativecall.rs), as on the Portal. It draws the pictures itself, into windows laid over
+// #call-remote and #call-local: this page only says where those boxes are, and passes on what happens.
 (function () {
   if (window.KidNative) return; // the Portal: the Android code does all this
 
-  let sdk = null;          // promise of the loaded SDK
-  let client = null, mic = null, cam = null;
+  let inCall = false;      // a call's media is running (or starting) in the native side
   let run = 0;             // changes at each join and leave: stale async steps stop
-  let peerUid = 0, size = { width: 240, height: 240 };
   let ringTimer = null, audio = null;
-  let remoteAudio = null;  // the watch's sound in the running call
 
   // Which camera ("cam"), microphone ("mic") and speaker ("spk"): chosen in the "Camera and sound" box and
   // kept between runs. Empty: the one Windows uses by default.
@@ -16,16 +16,7 @@
   function chosen(k) {
     try { return localStorage.getItem("kw-" + k) || ""; } catch (e) { return ""; }
   }
-  /** make(id) with the chosen device, and with the default one when that one is gone (unplugged). */
-  async function withChosen(k, make) {
-    const id = chosen(k);
-    if (id) {
-      try { return await make(id); } catch (e) {
-        if (/PERMISSION_DENIED|NotAllowed/i.test((e && (e.code || e.name)) || "")) throw e;
-      }
-    }
-    return make("");
-  }
+  function invoke(cmd, args) { return window.__TAURI__.core.invoke(cmd, args); }
   /** The context of the ring and the chime, playing on the chosen speaker. */
   function sound() {
     if (!audio) {
@@ -49,194 +40,92 @@
     });
     const line = new Date().toISOString() + " " + parts.join(" ");
     console.log("call", line);
-    try { window.__TAURI__.core.invoke("call_log", { line: line }).catch(() => {}); } catch (e) { /* no app around */ }
-  }
-  let statsTimer = null;
-  /** Every few seconds: what is sent and received, with the codecs. */
-  // The connections the SDK opens, to read what it does not report itself: which encoder makes our
-  // picture, in which H.264 profile, and how often the other side asks for a whole picture again
-  // (pli, fir: it goes on asking when it cannot decode what it gets).
-  const peers = [];
-  if (window.RTCPeerConnection) {
-    const Real = window.RTCPeerConnection;
-    const Kept = function (a, b) {
-      const pc = new Real(a, b);
-      peers.push(pc);
-      if (peers.length > 8) peers.shift();
-      return pc;
-    };
-    Kept.prototype = Real.prototype;
-    Object.setPrototypeOf(Kept, Real);
-    window.RTCPeerConnection = Kept;
-  }
-  async function sending() {
-    const out = [];
-    for (const pc of peers) {
-      if (pc.connectionState === "closed") continue;
-      const all = await pc.getStats();
-      all.forEach((r) => {
-        if (r.type !== "outbound-rtp" || r.kind !== "video") return;
-        const codec = r.codecId && all.get(r.codecId);
-        out.push({
-          encoder: r.encoderImplementation, hardware: r.powerEfficientEncoder,
-          codec: codec && codec.mimeType, format: codec && codec.sdpFmtpLine,
-          frames: r.framesEncoded, keyFrames: r.keyFramesEncoded,
-          pli: r.pliCount, fir: r.firCount, nack: r.nackCount,
-          limited: r.qualityLimitationReason, mode: r.scalabilityMode,
-        });
-      });
-    }
-    return out;
-  }
-  function watchStats(c) {
-    clearInterval(statsTimer);
-    let n = 0;
-    statsTimer = setInterval(() => {
-      if (c !== client) { clearInterval(statsTimer); return; }
-      // Often at first, then now and then.
-      if (++n > 6 && n % 6) return;
-      sending().then((s) => { if (c === client && s.length) log("sending", s); }).catch((e) => log("sending failed", e));
-      try {
-        log("stats", {
-          state: c.connectionState,
-          remote: c.remoteUsers.map((u) => ({ uid: u.uid, audio: u.hasAudio, video: u.hasVideo, gotAudio: !!u.audioTrack, gotVideo: !!u.videoTrack })),
-          inAudio: c.getRemoteAudioStats(), inVideo: c.getRemoteVideoStats(),
-          outAudio: c.getLocalAudioStats(), outVideo: c.getLocalVideoStats(),
-        });
-      } catch (e) { log("stats failed", e); }
-    }, 5000);
+    try { invoke("call_log", { line: line }).catch(() => {}); } catch (e) { /* no app around */ }
   }
 
   function emit(type, code) {
     if (window.onKidCall) window.onKidCall({ type: type, code: code });
   }
-  function loadSdk() {
-    if (!sdk) {
-      sdk = new Promise((ok, fail) => {
-        const s = document.createElement("script");
-        s.src = "vendor/agora-rtc.min.js";
-        s.onload = () => {
-          const rtc = window.AgoraRTC;
-          rtc.setLogLevel(2);
-          // The SDK's own warnings and errors go to the call log too.
-          ["warn", "error"].forEach((k) => {
-            const was = console[k].bind(console);
-            console[k] = function () {
-              was.apply(null, arguments);
-              if (client) log("sdk " + k, Array.prototype.slice.call(arguments).map((a) => String(a && a.message || a)).join(" ").slice(0, 1500));
-            };
-          });
-          rtc.onAutoplayFailed = () => log("sound blocked until the window is clicked");
-          ok(rtc);
-        };
-        s.onerror = () => { sdk = null; fail(new Error("sdk")); };
-        document.head.appendChild(s);
+
+  /**
+   * The names of the chosen devices, by which the native library finds them ("" for the default ones).
+   * The list in the box comes from the browser, whose device ids mean nothing to the library.
+   */
+  async function chosenNames() {
+    const out = { cam: "", mic: "", spk: "" };
+    try {
+      const all = await navigator.mediaDevices.enumerateDevices();
+      Object.keys(KINDS).forEach((k) => {
+        const id = chosen(k);
+        const d = id && all.filter((x) => x.kind === KINDS[k] && x.deviceId === id)[0];
+        // "HD Webcam (046d:0825)": without the USB ids the browser adds
+        if (d && d.label) out[k] = d.label.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, "");
       });
-    }
-    return sdk;
-  }
-  function show(video) {
-    document.getElementById("call-video").hidden = !video;
-    document.getElementById("call-local").hidden = !cam;
-  }
-  async function startCamera(rtc, mine) {
-    const cfg = { encoderConfig: { width: size.width, height: size.height, frameRate: 10, bitrateMin: 100, bitrateMax: 200 } };
-    const t = await withChosen("cam", (id) => rtc.createCameraVideoTrack(id ? Object.assign({ cameraId: id }, cfg) : cfg));
-    if (mine !== run) { t.close(); return; }
-    cam = t;
-    const got = t.getMediaStreamTrack().getSettings();
-    log("camera", t.getTrackLabel(), got.width + "x" + got.height, "asked", size.width + "x" + size.height);
-    t.play("call-local", { fit: "cover", mirror: true });
-    show(true);
-    await client.publish(t);
-    log("camera published");
-  }
-  function why(e) {
-    const n = (e && (e.code || e.name)) || "";
-    if (/PERMISSION_DENIED|NotAllowed/i.test(n)) return "camera or microphone refused";
-    if (/DEVICE_NOT_FOUND|NotFound/i.test(n)) return "no camera or microphone";
-    return n || "unknown";
+    } catch (e) { /* the default devices, then */ }
+    return out;
   }
 
+  const box = document.getElementById("media");
+
+  /** Tell the native side where the two pictures go (real pixels), or that they are out of sight. */
+  let placed = "";
+  function placeViews() {
+    if (!inCall) return;
+    const rect = (id) => {
+      const el = document.getElementById(id);
+      // Under the "Camera and sound" box the pictures would cover it: out of sight meanwhile.
+      if (!el || el.hidden || document.getElementById("call-video").hidden || (box && !box.hidden)) return null;
+      const r = el.getBoundingClientRect(), k = window.devicePixelRatio || 1;
+      if (r.width < 2 || r.height < 2) return null;
+      return [Math.round(r.left * k), Math.round(r.top * k), Math.round(r.width * k), Math.round(r.height * k)];
+    };
+    const args = { remote: rect("call-remote"), local: rect("call-local") };
+    const key = JSON.stringify(args);
+    if (key === placed) return;
+    placed = key;
+    invoke("native_call_views", args).catch(() => {});
+  }
+  window.addEventListener("resize", placeViews);
+  if (window.ResizeObserver) new ResizeObserver(placeViews).observe(document.getElementById("call-video"));
+
+  /** Join the media channel. `info`: what call_start / call_answer gave, plus width, height and camera. */
   async function join(info) {
     leave();
     const mine = ++run;
-    const video = info.talk_type !== 0;
-    let joined = false;
-    peerUid = Number(info.peer_uid);
-    size = { width: info.width || 240, height: info.height || 240 };
+    inCall = true;
+    placed = "";
+    if (info.talk_type !== 0) {
+      document.getElementById("call-video").hidden = false;
+      document.getElementById("call-local").hidden = info.camera === false;
+      placeViews();
+    }
     try {
-      const rtc = await loadSdk();
+      const names = await chosenNames();
       if (mine !== run) return;
-      // The watch speaks G.722 and H.264 (seen in the Portal's Agora log: audio codec 9, video
-      // codec 2; the Android code gets there with audio profile 6). The web SDK's default is Opus,
-      // and 4.25.0 drops every other audio codec before it looks at `audioCodec`: in
-      // vendor/agora-rtc.min.js `filterAudioCodec:["opus"]` was changed to `["opus","g722"]`.
-      // "Picture sent" in the "Camera and sound" box: VP8 is there to find out what the watch can show.
-      const codec = chosen("vid") === "vp8" ? "vp8" : "h264";
-      const c = rtc.createClient({ mode: "live", codec: codec, audioCodec: "g722" });
-      client = c;
-      log("call", { sdk: rtc.VERSION, video: video, codec: codec, size: size, channel: info.channel, uid: info.uid, peer: peerUid, agent: navigator.userAgent });
-      c.on("user-joined", (u) => { log("joined:", u.uid); if (Number(u.uid) === peerUid) emit("peer-joined"); });
-      c.on("user-left", (u, reason) => { log("left:", u.uid, reason); if (Number(u.uid) === peerUid) emit("peer-left"); });
-      c.on("user-unpublished", (u, kind) => log("unpublished:", u.uid, kind));
-      c.on("exception", (e) => log("exception", e));
-      c.on("is-using-cloud-proxy", (on) => log("cloud proxy:", on));
-      c.on("join-fallback-to-proxy", (server) => log("join through proxy", server));
-      c.on("media-reconnect-start", (uid) => log("media reconnecting:", uid));
-      c.on("media-reconnect-end", (uid) => log("media reconnected:", uid));
-      c.on("user-published", async (u, kind) => {
-        log("published:", u.uid, kind);
-        try {
-          await c.subscribe(u, kind);
-          log("subscribed:", u.uid, kind);
-          if (mine !== run) return;
-          if (kind === "video") u.videoTrack.play("call-remote", { fit: "contain" });
-          else {
-            remoteAudio = u.audioTrack;
-            const spk = chosen("spk");
-            if (spk) await remoteAudio.setPlaybackDevice(spk).catch(() => {});
-            remoteAudio.play();
-          }
-        } catch (e) { log("subscribe failed:", u.uid, kind, e); }
-      });
-      c.on("connection-state-change", (now, before, reason) => {
-        log("connection", before, "->", now, reason || "");
-        if (mine === run && joined && now === "DISCONNECTED" && reason !== "LEAVE") emit("lost");
-      });
-      await c.setClientRole("host");
-      await c.join(info.app_id, info.channel, info.token, Number(info.uid));
-      if (mine !== run) return;
-      joined = true;
-      log("in the channel");
-      watchStats(c);
-      show(video);
-      emit("joined");
-      const m = await withChosen("mic", (id) => rtc.createMicrophoneAudioTrack(id ? { microphoneId: id } : {}));
-      if (mine !== run) { m.close(); return; }
-      mic = m;
-      await c.publish(m);
-      log("microphone published", m.getTrackLabel());
-      if (video && info.camera !== false) await startCamera(rtc, mine);
+      log("call", { video: info.talk_type !== 0, size: { width: info.width, height: info.height }, channel: info.channel, uid: info.uid, peer: info.peer_uid, devices: names });
+      await invoke("native_call_join", { info: Object.assign({}, info, { cam_name: names.cam, mic_name: names.mic, spk_name: names.spk }) });
     } catch (e) {
       if (mine !== run) return;
-      log("call failed", e);
-      emit("error", why(e));
+      log("call failed", String(e && e.message || e));
+      emit("error", "native");
     }
   }
 
   function leave() {
     run++;
-    const c = client, m = mic, v = cam;
-    client = mic = cam = remoteAudio = null;
-    clearInterval(statsTimer);
-    if (c) log("leave");
-    if (m) m.close();
-    if (v) v.close();
-    if (c) { c.removeAllListeners(); c.leave().catch(() => {}); }
+    if (inCall) {
+      inCall = false;
+      log("leave");
+      invoke("native_call_leave").catch(() => {});
+    }
     const el = document.getElementById("call-video");
     if (el) el.hidden = true;
   }
+
+  // What the native side reports: joined, peer-joined, peer-left, lost, error.
+  try {
+    window.__TAURI__.event.listen("kidcall", (e) => { if (inCall) emit(e.payload.type, e.payload.code); });
+  } catch (e) { /* no app around */ }
 
   // A plain two-tone ring, and the window asks for attention.
   function ring(on) {
@@ -299,13 +188,13 @@
   }
 
   // ---------------------------------------------------------------- the "Camera and sound" box
-  const box = document.getElementById("media");
   const NAMES = { cam: "Camera", mic: "Microphone", spk: "Speaker" };
   function note(text) { document.getElementById("media-note").textContent = text || ""; }
 
   /** Windows gives the names of the devices only once the camera and microphone are allowed: ask. */
   async function unlock() {
-    const tries = [{ audio: true, video: true }, { audio: true }, { video: true }];
+    // Not the camera during a call: the call has it.
+    const tries = inCall ? [{ audio: true }] : [{ audio: true, video: true }, { audio: true }, { video: true }];
     for (let i = 0; i < tries.length; i++) {
       try {
         (await navigator.mediaDevices.getUserMedia(tries[i])).getTracks().forEach((t) => t.stop());
@@ -317,7 +206,7 @@
   async function fill(ask) {
     const mine = ++filling;
     let all = await navigator.mediaDevices.enumerateDevices();
-    if (ask && !mic && !cam && all.some((d) => d.kind !== "audiooutput" && !d.label)) {
+    if (ask && all.some((d) => d.kind !== "audiooutput" && !d.label)) {
       await unlock();
       all = await navigator.mediaDevices.enumerateDevices();
     }
@@ -346,46 +235,35 @@
     try { localStorage.setItem("kw-" + k, id); } catch (e) { /* only for this run, then */ }
     note("");
     try {
-      if (k === "spk") {
-        await sink();
-        if (remoteAudio) await remoteAudio.setPlaybackDevice(id || "default");
-        else ding(); // to hear where the sound now comes out
-      } else if (k === "mic") {
-        if (mic) await mic.setDevice(id || "default");
-      } else if (cam) {
-        let use = id;
-        if (!use) {
-          const first = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput")[0];
-          use = first && first.deviceId;
-        }
-        if (use) await cam.setDevice(use);
+      if (k === "spk") await sink();
+      if (inCall) {
+        const names = await chosenNames();
+        await invoke("native_call_devices", { cam: names.cam, mic: names.mic, spk: names.spk });
+      } else if (k === "spk") {
+        ding(); // to hear where the sound now comes out
       }
     } catch (e) {
       console.error("device", e);
-      note("The " + NAMES[k].toLowerCase() + " could not be changed (" + why(e) + ").");
+      note("The " + NAMES[k].toLowerCase() + " could not be changed.");
     }
   }
 
   if (box && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
     const open = () => {
       box.hidden = false;
+      placeViews();
       fill(true).catch((e) => { console.error("devices", e); note("The devices could not be listed."); });
     };
+    const close = () => { box.hidden = true; placeViews(); };
     ["media-btn", "call-media"].forEach((id) => {
       const b = document.getElementById(id);
       b.hidden = false;
       b.addEventListener("click", open);
     });
-    document.getElementById("media-close").addEventListener("click", () => { box.hidden = true; });
-    box.addEventListener("click", (ev) => { if (ev.target === box) box.hidden = true; });
+    document.getElementById("media-close").addEventListener("click", close);
+    box.addEventListener("click", (ev) => { if (ev.target === box) close(); });
     Object.keys(KINDS).forEach((k) => {
       document.getElementById("media-" + k).addEventListener("change", (ev) => choose(k, ev.target.value));
-    });
-    const vid = document.getElementById("media-vid");
-    vid.value = chosen("vid") === "vp8" ? "vp8" : "";
-    vid.addEventListener("change", () => {
-      try { localStorage.setItem("kw-vid", vid.value); } catch (e) { /* only for this run, then */ }
-      note(client ? "Used from the next call." : "");
     });
     navigator.mediaDevices.addEventListener("devicechange", () => {
       if (!box.hidden) fill(false).catch(() => {});
@@ -393,28 +271,23 @@
   }
 
   window.KidNative = {
-    web: true,
+    web: true,               // a desktop window, not the Portal
     log: log,                // a line for call.log
     source: chosen,          // "cam", "mic" or "spk": the id of the chosen device, "" for the default one
     chime: chime,
     badge: badge,
     attach: function () {},
     setInCall: function () {},
-    canCall: function () { return true; }, // the system asks when the camera or microphone is first used
+    canCall: function () { return true; }, // Windows asks when the camera or microphone is first used
     ring: ring,
     join: function (json) { join(JSON.parse(json)); },
     leave: leave,
-    setMicrophone: function (on) { if (mic) mic.setMuted(!on).catch(() => {}); },
+    setMicrophone: function (on) { if (inCall) invoke("native_call_microphone", { on: on }).catch(() => {}); },
     setCamera: function (on) {
-      const mine = run;
-      if (cam) {
-        cam.setEnabled(on).catch(() => {});
-        document.getElementById("call-local").hidden = !on;
-      } else if (on && client) {
-        loadSdk().then((rtc) => startCamera(rtc, mine)).catch((e) => console.error("camera", e));
-      }
+      if (!inCall) return;
+      invoke("native_call_camera", { on: on }).catch(() => {});
+      document.getElementById("call-local").hidden = !on;
+      placeViews();
     },
   };
-  // Have the SDK ready before the first call.
-  window.addEventListener("load", () => { loadSdk().catch(() => {}); });
 })();

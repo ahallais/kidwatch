@@ -349,6 +349,11 @@ impl Client {
         Ok(self.typed::<GroupList>("group/query", Method::Post, &[]).await?.group_list)
     }
 
+    /// The people in a watch's contact list, with their phone numbers.
+    pub async fn contacts(&self, device_id: &str) -> Result<Vec<Contact>> {
+        Ok(self.typed::<ContactList>("family/query", Method::Post, &[("device_id", device_id.into())]).await?.member_list)
+    }
+
     /// Messages newer than `after_msg_id` (0 = all the server gives: the newest 100 it still keeps).
     ///
     /// The server is always asked with `msg_id` 0 and the older ones are dropped here: with any

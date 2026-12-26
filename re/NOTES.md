@@ -18,6 +18,18 @@ Confidence: ✅ read directly from code · 🟡 inferred · ❓ guess
 * `kids/currentpos` → `errcode 11` when the watch is off or has no network.
 * `kids/sportinfo` → `step, target_step, last_time, history_step[]{info_date (s), step}`.
 * `group/query` → `group_list[]{group_id (= device_id), group_name, group_icon, owner_id, is_owner, member_num, cor_name}`; no member list.
+* ✔ `groupmember/query` (`group_id` = device id) → `group_member[]{group_id, member_id, member_name, member_icon, member_type, status}`:
+  the people the watch has as contacts (`member_type` 1, `member_id` = qid) and the watch itself (2, device id). Seen 2026-12-26.
+* ✔ `family/query` (`device_id`) → `member_list[]{id, qid, cor_name, country_code, phone_number, icon, icon_url, member_group, update_time}`
+  (the same people, with phone numbers), `device_group[]`, and the pending `follow_request[]`, `friend_request[]`, `request_friend[]`. Seen 2026-12-26.
+* A message to one person alone: `target` = qid, `target_type` 1 (`td/e.java`). ✔ For a family member who is not one of
+  the account's own contacts the server answers error 2 (2026-12-26). Own contacts: `usercontact/query` →
+  `friend_list[]{f_uid, f_type, f_name, f_state, …}` (✔ here: only the watch, `f_type` 2, `f_state` 1); `groupmember/memberinfo`
+  gives the same card for a member, with `f_state` 0 for a non-contact. ✔ A request with `usercontact/add`
+  (`f_country_code`, `f_number`, `note`, as the phone app sends them) got HTTP 500 twice (2026-12-26). The apps
+  therefore offer no message to a person; they only show the watch's contact list (`family/query`).
+* ✔ `parents/sendMessage` with `target_type=1, target_id=<qid>` (call signalling to a person) is accepted (errcode 100);
+  no answer came back from the person's side in 25 s, so the phone app seems to ignore it (2026-12-26).
 * `userchat/sendphrase target=<device_id> target_type=2 content=…` → `{msg_id}` (type 1 gets error 2, see "Chat media"). It comes back from `parents/getmsg` as
   `business_type 29, private_msg 1, sender_id=<our qid>, receiver_id=<device_id>, text, push_time (ms), msg_id (ms)`.
 * `subscribed/allmessage` → `message_list[]{message_title, message_des, push_time, sender_id, sender_name, business_type 1000}`.
@@ -166,7 +178,7 @@ Details: `calls-signalling.md` and `calls-media.md` (static analysis). Checked l
 * This watch has `a_voice_call=0`: the phone app offers no voice call for it.
 * ✔ 2026-12-25: complete video calls on the Portal (Android, Agora 4.6.3), from the watch and to the watch, with
   picture and sound. The watch's answer (cmd 12) is in `parents/getmsg` about 6 s after the invite; its invites use
-  `room_id = <device_id>_<seconds>`. On Windows (Agora web SDK) calls do not work yet: see "Call codecs".
+  `room_id = <device_id>_<seconds>`. On Windows: see "Call codecs".
 
 ## Not covered yet
 * Push channel: the app gets real-time pushes through FCM. Not reproduced → we poll `parents/getmsg` (chat and call signalling).
@@ -206,7 +218,18 @@ Details: `calls-signalling.md` and `calls-media.md` (static analysis). Checked l
 ## Call codecs, from the Portal's Agora log (2026-12-25)
 * ✔ The watch publishes **G.722 audio** (`RemoteAudioTrackImpl::attach … codec: 9`) and **H.264 video** 240×240
   (`codecType:2`). The Android side matches it with `setAudioProfile(6)`.
-* ❓ Windows (Agora web SDK 4.25.0): a call connects but with a black picture and no sound on both sides (2026-12-26).
+* ✔ 2026-12-26, Windows with Agora's **native** Windows SDK 4.6.2, set up like `Calls.kt` (audio profile 6, live
+  broadcasting, broadcaster, 240×240 at 10 fps, bitrate 200 / min 100, `che.hardware_encoding` 1,
+  `che.video.maxVideoPayload` 1200): complete video calls to the watch, picture and sound both ways. The PC sends
+  H.264 240×240 (`codecType` 2) and G.722 (`internalCodec` 9). Hardware and software encoder both work.
+* ✘ Windows with the Agora **web** SDK 4.25.0 (removed on 2026-12-26): the PC saw and heard the watch and the watch
+  heard the PC, but the watch showed its waiting picture (a paper plane) instead of the PC's camera. Ruled out:
+  capture and loss (H.264 240×240 at 10 fps, 0 % lost), key frames (forced when the watch joined and every 2 s),
+  VP8, a second small stream, `rtc` mode instead of `live`. A third participant with the native library received
+  and decoded the PC's picture, so the service forwarded it: the watch takes the picture of a native participant
+  and not of one that comes through the web gateway. Why is not known; nobody has seen inside the watch.
+  The notes below are from the web SDK's time.
+* Windows (Agora web SDK 4.25.0), first attempts: a call connected but with a black picture and no sound on both sides.
   * The web SDK keeps Opus only (`filterAudioCodec:["opus"]` in `establish`), so `createClient({audioCodec:"g722"})`
     alone falls back to Opus; the vendored file was changed to `["opus","g722"]`. ✔ With that the PC sends G.722 and
     H.264 240×240 without loss (`call.log`, `outAudio.codecType` "G722").
@@ -214,4 +237,4 @@ Details: `calls-signalling.md` and `calls-media.md` (static analysis). Checked l
     publishes its audio at 00:50:12, the PC subscribes and **leaves 20 ms later**; no hang-up from the watch, no
     error, no connection loss in the log. What made the PC leave is not known (the user's Hang up, or the app);
     the log now records the reason of every call end.
-  * `call.log`: `%APPDATA%\fr.hallais.kidwatch\call.log`, written by `ui/webcall.js`.
+  * `call.log`: `%APPDATA%\fr.hallais.kidwatch\call.log`, written by the page and, now, by the native call code.

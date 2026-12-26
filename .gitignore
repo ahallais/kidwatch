@@ -2,6 +2,8 @@
 /kidwatch-portal/node_modules
 /kidwatch-windows/node_modules
 /kidwatch-windows/dist
+# Agora's call library for Windows: fetched at build time, not ours to redistribute
+/agora*
 *.zip
 # Reverse-engineering inputs/outputs: large and not ours to redistribute
 /re/apk

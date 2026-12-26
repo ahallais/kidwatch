@@ -180,6 +180,29 @@ pub struct GroupList {
     pub group_list: Vec<Group>,
 }
 
+/// A person in a watch's contact list (`family/query`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+pub struct Contact {
+    /// The name the watch shows.
+    #[serde(default, deserialize_with = "lenient")]
+    pub cor_name: Option<String>,
+    /// With its plus sign, e.g. `+84`.
+    #[serde(default, deserialize_with = "lenient")]
+    pub country_code: Option<String>,
+    /// Without the country code.
+    #[serde(default, deserialize_with = "lenient")]
+    pub phone_number: Option<String>,
+    /// The person's account id, when they have one.
+    #[serde(default, deserialize_with = "lenient")]
+    pub qid: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+pub struct ContactList {
+    #[serde(default)]
+    pub member_list: Vec<Contact>,
+}
+
 /// Messages are polymorphic (`business_type`); kept as raw JSON plus the common fields.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct Message {

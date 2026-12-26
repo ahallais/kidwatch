@@ -1,5 +1,5 @@
 //! Calls with the watch: signalling and call state. The media (Agora) lives in the Android code,
-//! which the page drives; see `MainActivity.kt` and `Calls.kt`.
+//! which the page drives; see `MainActivity.kt` and `Calls.kt`. On Windows it is in `nativecall.rs`.
 //!
 //! The phone app learns about calls by push. Without Google services we ask the server for
 //! signalling messages every few seconds instead.
@@ -311,18 +311,39 @@ pub async fn watch(app: AppHandle) {
     }
 }
 
-/// A line of the page's call log (the Windows program: `ui/webcall.js`), kept in `call.log` beside
+/// A line of the page's call log (the Windows program), kept in `call.log` beside
 /// the session file to see afterwards why a call had no picture or sound.
 #[tauri::command]
 pub fn call_log(st: TState<'_, AppState>, line: String) {
+    append_log(&st.path.with_file_name("call.log"), &line);
+}
+
+pub(crate) fn append_log(path: &std::path::Path, line: &str) {
     use std::io::Write;
-    let path = st.path.with_file_name("call.log");
     // Starts again when it gets big.
-    if std::fs::metadata(&path).is_ok_and(|m| m.len() > 2_000_000) {
-        let _ = std::fs::remove_file(&path);
+    if std::fs::metadata(path).is_ok_and(|m| m.len() > 2_000_000) {
+        let _ = std::fs::remove_file(path);
     }
-    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&path) {
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
         let line: String = line.chars().take(4000).collect();
         let _ = writeln!(f, "{line}");
     }
+}
+
+/// The time now as the page writes it in the call log (UTC, `2026-12-26T08:40:26.109Z`).
+#[allow(dead_code)] // only the Windows program's native calls use it
+pub(crate) fn stamp() -> String {
+    let ms = now_ms();
+    let (days, rest) = (ms.div_euclid(86_400_000), ms.rem_euclid(86_400_000));
+    // Days since 1970 to a date (the usual civil-from-days arithmetic).
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}.{:03}Z", rest / 3_600_000, rest / 60_000 % 60, rest / 1000 % 60, rest % 1000)
 }

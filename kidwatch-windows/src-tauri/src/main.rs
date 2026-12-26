@@ -2,6 +2,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    // Calls are done by the page here (kidwatch-portal/ui/webcall.js).
+    // The media of a call is done by Agora's native library (kidwatch-portal/src-tauri/src/nativecall.rs).
     kidwatch_lib::run_with(tauri::generate_context!(), true)
 }

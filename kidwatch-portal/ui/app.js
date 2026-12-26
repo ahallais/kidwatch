@@ -192,6 +192,8 @@ async function select(id) {
     stopVoice();
     stickerBox(false);
     clear($("messages"));
+    contactsOf = null;
+    if (!$("tab-contacts").hidden) loadContacts();
   }
   await Promise.all([refreshPosition(), refreshSteps(), pollMessages()]);
 }
@@ -264,8 +266,12 @@ Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), (b) =>
     Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), (x) => x.classList.toggle("active", x === b));
     $("tab-history").hidden = b.dataset.tab !== "history";
     $("tab-chat").hidden = b.dataset.tab !== "chat";
-    if (b.dataset.tab === "history") loadHistory();
-    else { clearTrack(); refreshPosition(); markRead(); $("messages").scrollTop = $("messages").scrollHeight; }
+    $("tab-contacts").hidden = b.dataset.tab !== "contacts";
+    if (b.dataset.tab === "history") { loadHistory(); return; }
+    clearTrack();
+    refreshPosition();
+    if (b.dataset.tab === "contacts") loadContacts();
+    else { markRead(); $("messages").scrollTop = $("messages").scrollHeight; }
   })
 );
 
@@ -598,6 +604,31 @@ async function pollMessages() {
   }
 }
 
+// ---------------------------------------------------------------- contacts
+// The people in the watch's contact list, with their phone numbers.
+let contactsOf = null;
+async function loadContacts() {
+  const id = current;
+  if (!id || contactsOf === id) return;
+  const ul = $("contact-list");
+  clear(ul);
+  $("contact-info").textContent = "Loading…";
+  try {
+    const list = await call("contacts", { deviceId: id });
+    if (id !== current) return;
+    contactsOf = id;
+    $("contact-info").textContent = list.length ? "" : "This watch has no contacts.";
+    list.forEach((c) => {
+      const li = el("li");
+      li.appendChild(el("span", "name", c.cor_name || "(no name)"));
+      li.appendChild(el("span", "phone", [c.country_code, c.phone_number].filter(Boolean).join(" ") || "no number"));
+      ul.appendChild(li);
+    });
+  } catch (e) {
+    $("contact-info").textContent = e.message;
+  }
+}
+
 // ---------------------------------------------------------------- sending
 // To the family group of the watch (everybody in it gets the message) or to the watch alone.
 let sendDirect = false;
@@ -611,7 +642,7 @@ function showTarget() {
     b.setAttribute("aria-pressed", on ? "true" : "false");
     if (b.dataset.to === "direct") b.textContent = "To " + name;
   });
-  $("chat-text").placeholder = sendDirect ? "Message to " + name + " only" : "Message to the family group";
+  $("chat-text").placeholder = "Message to " + targetName();
 }
 Array.prototype.forEach.call($("chat-target").children, (b) => b.addEventListener("click", () => {
   sendDirect = b.dataset.to === "direct";

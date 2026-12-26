@@ -17,6 +17,7 @@ official Android app "Safety Watch" (`com.qihoo.kids.watch.intl`), reconstructed
 * **Locate now**: asks the watch for a fresh fix and waits for it
 * **Ring watch**: rings for 30 s (find the watch)
 * Track history for a given day
+* **Contacts**: the people in the watch's contact list, with their phone numbers.
 * **Chat**: texts, photos, stickers and voice messages, received and sent, to the watch's family group or to the
   watch alone. A new message makes a sound and shows an unread count. The history is kept on the machine; photos and
   voice messages are kept for 60 days. Sending photos is on Windows only.
@@ -96,12 +97,13 @@ cd kidwatch-portal
 * It returns to the Portal home screen after 20 minutes without a touch (`IDLE_HOME_MS` in `MainActivity.kt`).
 
 ## Building for Windows
-`kidwatch-windows/` is the same app as a Windows program (calls through the Agora web library). See its README.
-```sh
-cd kidwatch-windows && ./build-windows.sh       # on Linux, with Docker -> KidWatch-windows.zip
-cd kidwatch-windows && npm install && npx tauri build   # on Windows -> installer in target/release/bundle/nsis
+`kidwatch-windows/` is the same app as a Windows program (calls through Agora's native Windows library). It builds
+on Windows only; see its README.
+```powershell
+cd kidwatch-windows; .\build-windows.ps1 -AgoraSdk <the sdk folder of Agora's Video SDK for Windows>   # -> KidWatch-windows.zip
 ```
-The "Windows build" workflow (`.github/workflows/windows.yml`, started by hand) builds the installer on GitHub.
+The "Windows build" workflow (`.github/workflows/windows.yml`, started by hand) builds the same zip on GitHub
+(changed on 2026-12-26 and not run since).
 
 Dev run of the Portal app on a Linux desktop: `cd kidwatch-portal && npm install && npx tauri dev`.
 

@@ -1695,6 +1695,7 @@ version = "0.1.0"
 dependencies = [
  "amr-nb",
  "base64 0.22.1",
+ "cc",
  "iana-time-zone",
  "kidwatch-api",
  "serde",

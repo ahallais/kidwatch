@@ -9,6 +9,12 @@ description = "Windows app for 360 / Botslab kids watches"
 name = "KidWatch"
 path = "src/main.rs"
 
+[features]
+default = ["native-calls"]
+# Calls, through Agora's native library: see the same feature in kidwatch-portal/src-tauri/Cargo.toml.
+# Without it the program builds without the library and cannot call.
+native-calls = ["kidwatch/native-calls"]
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 

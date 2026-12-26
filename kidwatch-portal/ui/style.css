@@ -141,6 +141,11 @@ label input, label select { margin-top: 6px; font-size: 1rem; }
 #hist-prev, #hist-next { width: var(--tap); padding: 0; font-size: 1.6rem; }
 #hist-list { overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
 #hist-list li { padding: 10px 4px; border-bottom: 1px solid var(--line); }
+#contact-info:empty { display: none; }
+#contact-list { overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+#contact-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+#contact-list .name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#contact-list .phone { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; user-select: text; }
 
 #status { padding: 8px var(--pad); border-top: 1px solid var(--line); min-height: 40px; }
 #status.err { color: var(--danger); }
@@ -174,9 +179,9 @@ label input, label select { margin-top: 6px; font-size: 1rem; }
 button.icon { display: flex; align-items: center; justify-content: center; padding-top: 10px; padding-bottom: 10px; }
 button.icon .ico { width: 40px; height: 40px; display: block; }
 
-/* Picture of a call drawn by the page (Windows). */
+/* Where the pictures of a call go (Windows): the call library draws them over these boxes. */
 #call-body { position: relative; }
-#call-video { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #000; }
+#call-video { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #000; overflow: hidden; }
 #call-remote { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
 #call-local { position: absolute; right: 20px; bottom: 20px; width: 180px; height: 180px; border-radius: 12px; overflow: hidden; border: 2px solid var(--line); background: #111; }
 

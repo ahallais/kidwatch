@@ -61,6 +61,7 @@
       <nav class="tabs">
         <button data-tab="chat" class="active">Chat<span id="chat-badge" hidden></span></button>
         <button data-tab="history">History</button>
+        <button data-tab="contacts">Contacts</button>
       </nav>
       <div id="tab-chat" class="tab">
         <div id="chat-filter" class="row" role="group" aria-label="Messages shown">
@@ -99,6 +100,10 @@
         <p id="hist-info" class="muted"></p>
         <ul id="hist-list"></ul>
       </div>
+      <div id="tab-contacts" class="tab" hidden>
+        <p id="contact-info" class="muted"></p>
+        <ul id="contact-list"></ul>
+      </div>
     </section>
     <footer id="status" class="muted"></footer>
   </aside>
@@ -108,7 +113,7 @@
   <!-- Call. During a video call the picture is drawn by the system over everything but the bottom strip. -->
   <div id="call" hidden>
     <div id="call-body">
-      <!-- Picture of a call made by the page itself (webcall.js); on the Portal the system draws it. -->
+      <!-- Where the pictures of a call go on Windows: the call library draws them in windows laid over these boxes (webcall.js). On the Portal the system draws them. -->
       <div id="call-video" hidden><div id="call-remote"></div><div id="call-local" hidden></div></div>
       <div id="call-name"></div>
       <div id="call-status" class="muted"></div>
@@ -144,10 +149,6 @@
       <label>Camera<select id="media-cam"></select></label>
       <label>Microphone<select id="media-mic"></select></label>
       <label>Speaker<select id="media-spk"></select></label>
-      <label>Picture sent<select id="media-vid">
-        <option value="">H.264 (normal)</option>
-        <option value="vp8">VP8 (test)</option>
-      </select></label>
       <p id="media-note" class="error"></p>
       <button id="media-close" type="button" class="primary">Done</button>
     </div>

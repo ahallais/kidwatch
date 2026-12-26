@@ -9,18 +9,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
       - name: Test API crate
         run: cargo test -p kidwatch-api
-      - name: Build installer
-        working-directory: kidwatch-windows
+      # Agora's call library is not in the repository: fetch it (about 100 MB).
+      - name: Fetch Agora's Video SDK for Windows
+        shell: pwsh
         run: |
-          npm install
-          npx tauri build
+          Invoke-WebRequest https://download.agora.io/sdk/release/Agora_Native_SDK_for_Windows_v4.6.2_FULL.zip -OutFile agora.zip
+          Expand-Archive agora.zip -DestinationPath agora
+      - name: Build and pack
+        shell: pwsh
+        run: ./kidwatch-windows/build-windows.ps1 -AgoraSdk agora/Agora_Native_SDK_for_Windows_FULL/sdk
       - uses: actions/upload-artifact@v4
         with:
           name: kidwatch-windows
-          path: |
-            target/release/bundle/nsis/*.exe
+          path: kidwatch-windows/KidWatch-windows.zip
